@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Menstrual Cycle Tracker</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #fdecef;
+    padding: 20px;
+}
+h1 {
+    text-align: center;
+    color: #b0005a;
+}
+.container {
+    max-width: 600px;
+    background: #fff;
+    padding: 20px;
+    margin: auto;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #aaa;
+}
+label {
+    font-weight: bold;
+    margin-top: 10px;
+    display: block;
+}
+input, select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+}
+button {
+    margin-top: 15px;
+    padding: 10px;
+    width: 100%;
+    background: #b0005a;
+    color: white;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+.section {
+    margin-top: 20px;
+}
+.result, .calendar {
+    background: #ffe4ec;
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+.warning {
+    color: red;
+    font-weight: bold;
+}
+.safe {
+    color: green;
+    font-weight: bold;
+}
+.medicine {
+    background: #fff3cd;
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 10px;
+    font-weight: bold;
+}
+.quote {
+    background: #fff0f5;
+    padding: 10px;
+    border-radius: 5px;
+    font-style: italic;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌸 Menstrual Cycle Tracker</h1>
+
+<div class="container">
+
+<div class="section">
+<label>Period Start Date</label>
+<input type="date" id="startDate">
+
+<label>Cycle Length (days)</label>
+<input type="number" id="cycleLength" value="28">
+
+<label>Period Duration (days)</label>
+<input type="number" id="periodDuration" value="5">
+</div>
+
+<div class="section">
+<h3>Daily Health Log</h3>
+
+<label>Mood</label>
+<select id="mood">
+    <option>Happy 😊</option>
+    <option>Calm 😌</option>
+    <option>Irritated 😤</option>
+    <option>Sad 😔</option>
+    <option>Anxious 😟</option>
+</select>
+
+<label>Cramps</label>
+<select id="cramps">
+    <option>None</option>
+    <option>Mild</option>
+    <option>Moderate</option>
+    <option>Severe</option>
+</select>
+
+<label>Flow Level</label>
+<select id="flow">
+    <option>Light</option>
+    <option>Medium</option>
+    <option>Heavy</option>
+</select>
+
+<label>Blood Color</label>
+<select id="bloodColor">
+    <option value="red">🔴 Red (Normal)</option>
+    <option value="orange">🟠 Orange</option>
+    <option value="brown">🟤 Brown</option>
+</select>
+</div>
+
+<button onclick="saveData()">Save & Predict</button>
+
+<div class="section result" id="output"></div>
+<div class="section calendar" id="calendarView"></div>
+
+</div>
+
+<script>
+function saveData() {
+
+    const startDate = document.getElementById("startDate").value;
+    const cycleLength = Number(document.getElementById("cycleLength").value);
+    const periodDuration = Number(document.getElementById("periodDuration").value);
+    const mood = document.getElementById("mood").value;
+    const cramps = document.getElementById("cramps").value;
+    const flow = document.getElementById("flow").value;
+    const bloodColor = document.getElementById("bloodColor").value;
+
+    if (!startDate) {
+        alert("Please enter period start date");
+        return;
+    }
+
+    const today = new Date();
+    const start = new Date(startDate);
+    const nextPeriod = new Date(start);
+    nextPeriod.setDate(start.getDate() + cycleLength);
+
+    const diffDays = Math.floor((today - start) / (1000 * 60 * 60 * 24));
+    const inPeriod = diffDays >= 0 && diffDays < periodDuration;
+
+    // RANDOM POSITIVE MESSAGE
+    const quotes = [
+        "You are strong, even on tough days 💪",
+        "Rest is productive too 🌸",
+        "Your feelings are valid 🤍",
+        "Take it slow, you’re doing great ✨",
+        "This phase will pass, you got this 💖"
+    ];
+    const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+
+    let quoteHTML = inPeriod
+        ? `<div class="quote">💬 ${randomQuote}</div>`
+        : "";
+
+    // FLOW MESSAGE
+    let flowMsg = flow === "Heavy"
+        ? "<span class='warning'>Heavy flow – consult doctor if frequent</span>"
+        : "<span class='safe'>Flow level looks normal</span>";
+
+    // CRAMPS MESSAGE
+    let crampsMsg = cramps === "Severe"
+        ? "<span class='warning'>Severe cramps detected</span>"
+        : "<span class='safe'>Cramps level manageable</span>";
+
+    // MEDICINE MESSAGE (NEW LOGIC)
+    let medicineMsg = "";
+    if (flow === "Heavy" && cramps === "Severe") {
+        medicineMsg = `
+        <div class="medicine">
+            💊 You may take prescribed pain-relief medicine.<br>
+            If pain or heavy bleeding continues, please consult a doctor.
+        </div>`;
+    }
+
+    // BLOOD COLOR MESSAGE
+    let colorMsg =
+        bloodColor === "red"
+            ? "<span class='safe'>Normal blood color</span>"
+            : bloodColor === "orange"
+            ? "<span class='warning'>Possible infection – doctor visit advised</span>"
+            : "<span class='safe'>Old blood – usually normal</span>";
+
+    document.getElementById("output").innerHTML = `
+        <b>Next Period Date:</b> ${nextPeriod.toDateString()}<br><br>
+        <b>Status:</b> ${inPeriod ? "🩸 On Period" : "No Period"}<br>
+        <b>Mood:</b> ${mood}<br>
+        <b>Cramps:</b> ${cramps} – ${crampsMsg}<br>
+        <b>Flow:</b> ${flow} – ${flowMsg}<br>
+        <b>Blood Color:</b> ${colorMsg}
+        ${medicineMsg}
+        ${quoteHTML}
+    `;
+
+    document.getElementById("calendarView").innerHTML = `
+        💧 Stay hydrated | 😴 Rest well | 💕 Be kind to yourself
+    `;
+}
+</script>
+
+</body>
+</html>
